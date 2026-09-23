@@ -54,7 +54,7 @@ Types and nothing that decides a layout.
 - `PdfConfig` — paper, orientation, margin, gap, and the fixed defaults.
 - `LayoutItem`, `PageLayout`, `DocumentLayout` — rectangles, origin at the top left.
 - `Plan` — `free` or `pro`.
-- Cap decision and PDF file-name sanitizing. These are pure and shared so the screen and the tests use one implementation.
+- PDF file-name sanitizing.
 - Typed errors: unsupported image, invalid image, layout, PDF generation.
 
 No React, no pdf-lib, no I/O.
@@ -70,7 +70,7 @@ The numbers. Algorithms read them from here instead of scattering literals.
 - Auto-orientation threshold: 80%.
 - Row candidates: 1, 2, 3, or 4 images, in the order given.
 - Score weights: coverage 0.40, readability 0.35, density 0.15, whitespace 0.10. The person never sees a score.
-- Free cap 10. Pro cap 100.
+- Free cap 10. Pro cap 100. The cap decision (allow, or refuse and say the limit) lives here beside those numbers.
 - Embed target: 150 DPI.
 
 ## packages/image
