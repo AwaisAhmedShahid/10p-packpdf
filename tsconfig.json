@@ -1,10 +1,17 @@
 {
   "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["apps/web/src/*"]
+    }
+  },
   "include": [
     "packages/*/src/**/*.ts",
     "apps/web/src/**/*.ts",
     "apps/web/src/**/*.tsx",
-    "apps/web/account/**/*.ts",
+    "apps/web/account-plugin.ts",
+    "apps/web/vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts"
   ]

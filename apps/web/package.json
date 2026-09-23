@@ -1,0 +1,35 @@
+{
+  "name": "@packpdf/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 47231 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 47231 --strictPort"
+  },
+  "dependencies": {
+    "@packpdf/config": "workspace:*",
+    "@packpdf/core": "workspace:*",
+    "@packpdf/image": "workspace:*",
+    "@packpdf/layout": "workspace:*",
+    "@packpdf/pdf": "workspace:*",
+    "@packpdf/shared": "workspace:*",
+    "@radix-ui/react-slot": "^1.2.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.544.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwind-merge": "^3.3.1",
+    "zod": "^4.1.11",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.4",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.18",
+    "vite": "^7.1.7"
+  }
+}
