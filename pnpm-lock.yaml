@@ -75,6 +75,15 @@ importers:
         specifier: workspace:*
         version: link:../shared
 
+  packages/layout:
+    dependencies:
+      '@packpdf/config':
+        specifier: workspace:*
+        version: link:../config
+      '@packpdf/shared':
+        specifier: workspace:*
+        version: link:../shared
+
   packages/shared: {}
 
 packages:
