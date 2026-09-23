@@ -66,6 +66,28 @@ importers:
         specifier: workspace:*
         version: link:../shared
 
+  packages/core:
+    dependencies:
+      '@packpdf/config':
+        specifier: workspace:*
+        version: link:../config
+      '@packpdf/image':
+        specifier: workspace:*
+        version: link:../image
+      '@packpdf/layout':
+        specifier: workspace:*
+        version: link:../layout
+      '@packpdf/pdf':
+        specifier: workspace:*
+        version: link:../pdf
+      '@packpdf/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      pdf-lib:
+        specifier: ^1.17.1
+        version: 1.17.1
+
   packages/image:
     dependencies:
       '@packpdf/config':

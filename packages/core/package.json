@@ -1,0 +1,19 @@
+{
+  "name": "@packpdf/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "pdf-lib": "^1.17.1"
+  },
+  "dependencies": {
+    "@packpdf/config": "workspace:*",
+    "@packpdf/image": "workspace:*",
+    "@packpdf/layout": "workspace:*",
+    "@packpdf/pdf": "workspace:*",
+    "@packpdf/shared": "workspace:*"
+  }
+}
