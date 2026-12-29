@@ -13,3 +13,4 @@ blob-report
 coverage
 *.tsbuildinfo
 .vite
+docs/demo/*.webm

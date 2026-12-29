@@ -8,6 +8,14 @@ Access is free for all **10Pearls** employees and restricted to verified **`@10p
 
 ---
 
+## Demo
+
+Watch the 35-second walkthrough showing how employees can combine pharmacy receipts, lab bills, clinic slips, and radiology invoices into one print-ready medical claim PDF in seconds — with **0 bytes uploaded**:
+
+- **[Watch Demo Video (`docs/demo/10pearls-packpdf-demo.mp4`)](docs/demo/10pearls-packpdf-demo.mp4)** *(1280×720 H.264 MP4)*
+
+---
+
 ## Features
 
 - **100% Client-Side Privacy** — Image inspection, EXIF orientation normalization, smart-row layout, and 150 DPI PDF rendering all run locally in the browser and a dedicated Web Worker. Zero backend file uploads, zero third-party analytics, zero trackers.
