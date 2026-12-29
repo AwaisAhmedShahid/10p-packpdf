@@ -12,7 +12,9 @@ Access is free for all **10Pearls** employees and restricted to verified **`@10p
 
 Watch the 35-second walkthrough showing how employees can combine pharmacy receipts, lab bills, clinic slips, and radiology invoices into one print-ready medical claim PDF in seconds — with **0 bytes uploaded**:
 
-- **[Watch Demo Video (`docs/demo/10pearls-packpdf-demo.mp4`)](docs/demo/10pearls-packpdf-demo.mp4)** *(1280×720 H.264 MP4)*
+![10Pearls PackPDF — Medical Bills to PDF Demo](docs/demo/10pearls-packpdf-demo.gif)
+
+- **[Download Full HD Video (1280×720 MP4)](https://github.com/AwaisAhmedShahid/10p-packpdf/raw/main/docs/demo/10pearls-packpdf-demo.mp4)**
 
 ---
 
