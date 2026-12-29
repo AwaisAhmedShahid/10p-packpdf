@@ -8,8 +8,8 @@ export const PAPER_SIZES = {
 export const MIN_SHORT_SIDE_MM = 50;
 export const AUTO_ORIENTATION_RATIO = 0.8;
 export const DEFAULT_DPI = 150;
-export const FREE_IMAGE_CAP = 10;
-export const PRO_IMAGE_CAP = 100;
+export const DEFAULT_MAX_IMAGES_PER_JOB = 100;
+export const MAX_CONFIGURABLE_IMAGES_PER_JOB = 500;
 export const MAX_IMAGES_PER_ROW = 4;
 
 export const SCORE_WEIGHTS = {

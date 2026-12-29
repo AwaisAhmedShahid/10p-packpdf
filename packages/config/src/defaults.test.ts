@@ -67,23 +67,21 @@ describe("defaults", () => {
 });
 
 describe("image caps", () => {
-  it("allows 10 images on the free plan and refuses 11", () => {
-    expect(evaluateCap(10, "free")).toEqual({ allowed: true, limit: 10, plan: "free" });
-    expect(evaluateCap(11, "free")).toEqual({
+  it("allows up to 100 images by default and refuses 101", () => {
+    expect(evaluateCap(100)).toEqual({ allowed: true, limit: 100 });
+    expect(evaluateCap(101)).toEqual({
       allowed: false,
-      limit: 10,
-      plan: "free",
-      readyCount: 11,
+      limit: 100,
+      readyCount: 101,
     });
   });
 
-  it("allows 100 images on Pro and refuses 101", () => {
-    expect(evaluateCap(100, "pro")).toEqual({ allowed: true, limit: 100, plan: "pro" });
-    expect(evaluateCap(101, "pro")).toEqual({
+  it("supports a custom configurable per-job image cap", () => {
+    expect(evaluateCap(25, 25)).toEqual({ allowed: true, limit: 25 });
+    expect(evaluateCap(26, 25)).toEqual({
       allowed: false,
-      limit: 100,
-      plan: "pro",
-      readyCount: 101,
+      limit: 25,
+      readyCount: 26,
     });
   });
 });

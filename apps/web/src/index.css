@@ -2,10 +2,69 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #f3efe6;
-  color: #1f1a17;
-  font-family: "Segoe UI", system-ui, sans-serif;
+@layer base {
+  :root {
+    /* 10Pearls Light Mode — Crisp Cool Slate & Signature Teal (#008485 / #00A8A9) */
+    --background: 210 33% 97%;
+    --surface: 0 0% 100%;
+    --surface-elevated: 0 0% 100%;
+    --surface-muted: 210 28% 94%;
+    --foreground: 222 47% 11%;
+    --foreground-muted: 215 19% 40%;
+    --border: 214 24% 87%;
+    --border-strong: 214 20% 76%;
+
+    --brand: 180 100% 26%;
+    --brand-hover: 180 100% 21%;
+    --brand-foreground: 0 0% 100%;
+    --brand-soft: 175 68% 94%;
+
+    --danger: 0 72% 45%;
+    --danger-soft: 0 86% 96%;
+    --warning: 32 95% 36%;
+    --warning-soft: 42 100% 94%;
+    --success: 158 78% 28%;
+    --success-soft: 152 68% 94%;
+  }
+
+  .dark {
+    /* 10Pearls Dark Mode — Deep Charcoal Obsidian & Luminous Teal (#14B8A6 / #00C4C5) */
+    --background: 220 26% 7%;
+    --surface: 218 24% 11%;
+    --surface-elevated: 217 22% 15%;
+    --surface-muted: 217 21% 16%;
+    --foreground: 210 40% 96%;
+    --foreground-muted: 215 20% 66%;
+    --border: 217 19% 21%;
+    --border-strong: 217 18% 30%;
+
+    --brand: 175 80% 42%;
+    --brand-hover: 174 78% 48%;
+    --brand-foreground: 220 35% 8%;
+    --brand-soft: 180 56% 14%;
+
+    --danger: 0 84% 66%;
+    --danger-soft: 0 46% 15%;
+    --warning: 38 92% 60%;
+    --warning-soft: 36 48% 15%;
+    --success: 156 68% 50%;
+    --success-soft: 160 45% 14%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    @apply bg-background text-foreground antialiased selection:bg-brand/20 selection:text-foreground;
+    font-family:
+      "Segoe UI",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Inter",
+      system-ui,
+      sans-serif;
+  }
 }

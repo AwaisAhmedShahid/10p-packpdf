@@ -1,7 +1,8 @@
 import { DEFAULT_PDF_CONFIG } from "@packpdf/config";
+import { getAuthConfig } from "@/auth/config";
 import { makeThumbnail } from "@packpdf/image/browser";
 import { inspectImageBytes, sortByNaturalName } from "@packpdf/image";
-import { sanitizePdfFileName, type ImageAsset, type PdfConfig, type Plan } from "@packpdf/shared";
+import { sanitizePdfFileName, type ImageAsset, type PdfConfig } from "@packpdf/shared";
 import { create } from "zustand";
 import { capNotice } from "./cap";
 import { withLiveSettings } from "./settings";
@@ -25,31 +26,56 @@ export interface PdfResult {
 interface PackState {
   files: ListedFile[];
   config: PdfConfig;
-  plan: Plan;
+  maxImages: number;
   nameTouched: boolean;
   phase: "idle" | "working" | "done";
   stage: string;
   progress: number;
   result: PdfResult | null;
   notice: string | null;
-  setPlan: (plan: Plan) => void;
+  setMaxImages: (limit: number) => void;
   addFiles: (incoming: File[], folderName?: string) => Promise<void>;
   removeFile: (id: string) => void;
-  updateSettings: (patch: Partial<Pick<PdfConfig, "paper" | "orientation" | "margin" | "gap" | "outputFileName">>) => void;
+  removeFailed: () => void;
+  clearAll: () => void;
+  updateSettings: (
+    patch: Partial<Pick<PdfConfig, "paper" | "orientation" | "margin" | "gap" | "outputFileName">>,
+  ) => void;
   generate: () => Promise<void>;
+  cancelGenerate: () => void;
   createAnother: () => void;
 }
 
 const originals = new Map<string, File>();
+let activeWorker: Worker | null = null;
+let activeResolve: (() => void) | null = null;
 
 function revokeResult(result: PdfResult | null): void {
   if (result) URL.revokeObjectURL(result.url);
 }
 
+function revokeAllThumbnails(files: readonly ListedFile[]): void {
+  for (const file of files) {
+    if (file.thumbnailUrl) URL.revokeObjectURL(file.thumbnailUrl);
+  }
+}
+
+function terminateActiveWorker(): void {
+  if (activeWorker) {
+    activeWorker.terminate();
+    activeWorker = null;
+  }
+  if (activeResolve) {
+    const done = activeResolve;
+    activeResolve = null;
+    done();
+  }
+}
+
 export const usePackStore = create<PackState>((set, get) => ({
   files: [],
   config: { ...DEFAULT_PDF_CONFIG },
-  plan: "free",
+  maxImages: getAuthConfig().maxImagesPerJob,
   nameTouched: false,
   phase: "idle",
   stage: "",
@@ -57,7 +83,10 @@ export const usePackStore = create<PackState>((set, get) => ({
   result: null,
   notice: null,
 
-  setPlan: (plan) => set({ plan }),
+  setMaxImages: (limit) => {
+    const readyCount = get().files.filter((file) => file.status === "ready").length;
+    set({ maxImages: limit, notice: capNotice(readyCount, limit) });
+  },
 
   addFiles: async (incoming, folderName) => {
     const listed: ListedFile[] = [];
@@ -93,7 +122,7 @@ export const usePackStore = create<PackState>((set, get) => ({
     set({
       files,
       config,
-      notice: capNotice(readyCount, get().plan),
+      notice: capNotice(readyCount, get().maxImages),
       phase: get().phase === "done" ? "idle" : get().phase,
     });
   },
@@ -104,7 +133,39 @@ export const usePackStore = create<PackState>((set, get) => ({
     originals.delete(id);
     const files = get().files.filter((file) => file.id !== id);
     const readyCount = files.filter((file) => file.status === "ready").length;
-    set({ files, notice: capNotice(readyCount, get().plan) });
+    set({
+      files,
+      notice: capNotice(readyCount, get().maxImages),
+      phase: get().phase === "done" ? "idle" : get().phase,
+    });
+  },
+
+  removeFailed: () => {
+    const files = get().files.filter((file) => {
+      if (file.status === "error") {
+        if (file.thumbnailUrl) URL.revokeObjectURL(file.thumbnailUrl);
+        originals.delete(file.id);
+        return false;
+      }
+      return true;
+    });
+    const readyCount = files.filter((file) => file.status === "ready").length;
+    set({ files, notice: capNotice(readyCount, get().maxImages) });
+  },
+
+  clearAll: () => {
+    terminateActiveWorker();
+    revokeAllThumbnails(get().files);
+    revokeResult(get().result);
+    originals.clear();
+    set({
+      files: [],
+      phase: "idle",
+      stage: "",
+      progress: 0,
+      result: null,
+      notice: null,
+    });
   },
 
   updateSettings: (patch) => {
@@ -117,10 +178,10 @@ export const usePackStore = create<PackState>((set, get) => ({
   },
 
   generate: async () => {
-    const { files, plan, config, phase } = get();
+    const { files, maxImages, config, phase } = get();
     if (phase === "working") return;
     const ready = files.filter((file) => file.status === "ready" && file.asset);
-    const notice = capNotice(ready.length, plan);
+    const notice = capNotice(ready.length, maxImages);
     if (notice) {
       set({ notice, phase: "idle" });
       return;
@@ -142,15 +203,37 @@ export const usePackStore = create<PackState>((set, get) => ({
 
     await new Promise<void>((resolve) => {
       const worker = new Worker(new URL("../workers/generate.worker.ts", import.meta.url), { type: "module" });
+      activeWorker = worker;
+      activeResolve = resolve;
+
       const finish = () => {
+        if (activeWorker === worker) {
+          activeWorker = null;
+          activeResolve = null;
+        }
         worker.terminate();
         resolve();
       };
-      worker.onmessage = (event: MessageEvent<{ type: string; stage?: string; progress?: number; pdf?: Uint8Array; totalPages?: number; fileName?: string; message?: string }>) => {
+
+      worker.onmessage = (
+        event: MessageEvent<{
+          type: string;
+          stage?: string;
+          progress?: number;
+          pdf?: Uint8Array;
+          totalPages?: number;
+          fileName?: string;
+          message?: string;
+        }>,
+      ) => {
         const data = event.data;
         if (data.type === "progress") {
           const stage =
-            data.stage === "layout" ? "Calculating layout…" : data.stage === "render" ? "Generating PDF…" : "Analyzing images…";
+            data.stage === "layout"
+              ? "Calculating layout…"
+              : data.stage === "render"
+                ? "Generating PDF…"
+                : "Analyzing images…";
           set({ stage, progress: data.progress ?? 0 });
           return;
         }
@@ -174,19 +257,31 @@ export const usePackStore = create<PackState>((set, get) => ({
         set({ phase: "idle", notice: data.message ?? "The PDF could not be created.", progress: 0 });
         finish();
       };
+
       worker.onerror = () => {
         set({ phase: "idle", notice: "The PDF could not be created.", progress: 0 });
         finish();
       };
+
       worker.postMessage({ files: payload, config });
+    });
+  },
+
+  cancelGenerate: () => {
+    if (get().phase !== "working") return;
+    terminateActiveWorker();
+    set({
+      phase: "idle",
+      stage: "",
+      progress: 0,
+      notice: "PDF generation cancelled.",
     });
   },
 
   createAnother: () => {
     if (get().phase === "working" && !window.confirm("A PDF is still being created. Start over?")) return;
-    for (const file of get().files) {
-      if (file.thumbnailUrl) URL.revokeObjectURL(file.thumbnailUrl);
-    }
+    terminateActiveWorker();
+    revokeAllThumbnails(get().files);
     revokeResult(get().result);
     originals.clear();
     set({

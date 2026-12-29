@@ -27,8 +27,6 @@ export type LayoutMode = "AUTO";
 
 export type PdfQuality = "BALANCED";
 
-export type Plan = "free" | "pro";
-
 export interface PdfConfig {
   paper: PaperSize;
   orientation: PageOrientation;

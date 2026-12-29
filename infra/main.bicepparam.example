@@ -1,0 +1,6 @@
+using './main.bicep'
+
+param appName = 'tenpearls-packpdf'
+param location = 'eastus2'
+param skuName = 'Free'
+param customDomain = ''

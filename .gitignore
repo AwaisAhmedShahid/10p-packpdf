@@ -5,6 +5,8 @@ dist
 .env.*.local
 .data
 .DS_Store
+.pnpm-store
+infra/main.bicepparam
 playwright-report
 test-results
 blob-report

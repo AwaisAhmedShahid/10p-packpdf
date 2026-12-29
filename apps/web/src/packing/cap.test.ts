@@ -2,21 +2,23 @@ import { describe, expect, it } from "vitest";
 import { capNotice } from "./cap";
 
 describe("capNotice", () => {
-  it("says nothing when the free batch is within 10", () => {
-    expect(capNotice(10, "free")).toBeNull();
+  it("returns null within the default 100-image limit", () => {
+    expect(capNotice(100)).toBeNull();
   });
 
-  it("refuses a free batch of 11 and names both ways forward", () => {
-    const notice = capNotice(11, "free");
-    expect(notice).toMatch(/11/);
-    expect(notice).toMatch(/10/);
-    expect(notice).toMatch(/Subscribe/);
-    expect(notice).toMatch(/remove/i);
+  it("explains the excess when above the default 100-image limit", () => {
+    const notice = capNotice(103);
+    expect(notice).toMatch(/103/);
+    expect(notice).toMatch(/100/);
+    expect(notice).toMatch(/Remove 3 images/i);
+    expect(notice).not.toMatch(/subscribe/i);
   });
 
-  it("stops Pro at 100", () => {
-    expect(capNotice(100, "pro")).toBeNull();
-    expect(capNotice(101, "pro")).toMatch(/100/);
-    expect(capNotice(101, "pro")).toMatch(/101/);
+  it("supports a custom configurable limit", () => {
+    expect(capNotice(15, 15)).toBeNull();
+    const notice = capNotice(16, 15);
+    expect(notice).toMatch(/16/);
+    expect(notice).toMatch(/15/);
+    expect(notice).toMatch(/Remove 1 image/i);
   });
 });

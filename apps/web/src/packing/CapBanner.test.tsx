@@ -4,15 +4,15 @@ import { describe, expect, it } from "vitest";
 import { CapBanner } from "./CapBanner";
 
 describe("CapBanner", () => {
-  it("offers subscribe when a free batch is over 10", () => {
-    render(<CapBanner readyCount={11} plan="free" />);
-    expect(screen.getByRole("alert").textContent).toMatch(/remove/i);
-    expect(screen.getByRole("link", { name: "Subscribe" }).getAttribute("href")).toBe("/account");
+  it("renders nothing within the configured image limit", () => {
+    const { container } = render(<CapBanner readyCount={100} maxImages={100} />);
+    expect(container.firstChild).toBeNull();
   });
 
-  it("does not offer a checkout when Pro is over 100", () => {
-    render(<CapBanner readyCount={101} plan="pro" />);
+  it("warns when over the configured image limit and never shows billing links", () => {
+    render(<CapBanner readyCount={101} maxImages={100} />);
     expect(screen.getByRole("alert").textContent).toMatch(/100/);
-    expect(screen.queryByRole("link", { name: "Subscribe" })).toBeNull();
+    expect(screen.getByRole("alert").textContent).toMatch(/Remove 1 image/i);
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

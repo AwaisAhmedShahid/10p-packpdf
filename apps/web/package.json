@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 47231 --strictPort"
   },
   "dependencies": {
+    "@azure/msal-browser": "^5.32.0",
     "@packpdf/config": "workspace:*",
     "@packpdf/core": "workspace:*",
     "@packpdf/image": "workspace:*",

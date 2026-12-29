@@ -1,17 +1,23 @@
-import type { Plan } from "@packpdf/shared";
+import { DEFAULT_MAX_IMAGES_PER_JOB } from "@packpdf/config";
+import { AlertTriangle } from "lucide-react";
 import { capNotice } from "./cap";
 
-export function CapBanner({ readyCount, plan }: { readyCount: number; plan: Plan }) {
-  const notice = capNotice(readyCount, plan);
+export function CapBanner({
+  readyCount,
+  maxImages = DEFAULT_MAX_IMAGES_PER_JOB,
+}: {
+  readyCount: number;
+  maxImages?: number;
+}) {
+  const notice = capNotice(readyCount, maxImages);
   if (!notice) return null;
   return (
-    <div role="alert" className="rounded-md border border-[#e2c7a4] bg-[#fff7ec] p-4 text-sm text-[#5c3b12]">
-      <p>{notice}</p>
-      {plan === "free" ? (
-        <a className="mt-3 inline-flex font-medium text-[#0f6b4c] underline" href="/account">
-          Subscribe
-        </a>
-      ) : null}
+    <div
+      role="alert"
+      className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning-soft px-3.5 py-3 text-xs leading-relaxed text-warning"
+    >
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <p className="font-medium">{notice}</p>
     </div>
   );
 }
