@@ -1,21 +1,22 @@
 # Privacy check
 
-Recorded against the local app at `http://127.0.0.1:47231` on 23 September 2026.
+Verified against the local app at `http://127.0.0.1:47231`.
 
-Playwright test: `a free pack sends no image bytes, names, or PDF` in `apps/web/e2e/pack.spec.ts`.
+Playwright test: `authorized 10Pearls user can pack, zoom preview, download, and send zero image data over network` in `apps/web/e2e/pack.spec.ts`.
 
-What it did:
+What it verifies:
 
-1. Opened the packing screen with no account.
-2. Selected two PNG files, `invoice-2.png` and `invoice-10.png`.
-3. Generated the PDF and waited until Download was on the page.
-4. Read every request the browser made from the moment the files were chosen.
+1. Signs in as an authorized `@10pearls.com` employee.
+2. Selects two PNG files, `invoice-2.png` and `invoice-10.png`.
+3. Opens and closes the full-size zoom preview modal.
+4. Generates the PDF and waits until Download is visible.
+5. Inspects every network request the browser made from the moment files were selected.
 
 Result: passed.
 
-- No request went to a host other than this computer.
-- No request URL was `/api/`, so the free path made no plan check.
-- No request body contained a file name, the PNG payload, or the PDF.
-- The only extra URLs were `blob:` addresses for the on-screen thumbnails. Those stay in the browser.
+- Zero requests went to any third-party host.
+- Zero requests targeted `/api/`.
+- Zero request bodies contained a file name, PNG payload, or PDF bytes.
+- The only additional URLs were local `blob:` URLs for thumbnails and the generated PDF download, which stay entirely inside the browser.
 
-The packing bundle from `pnpm build` does not contain Lemon Squeezy, Supabase, or an ad script. Checkout and the customer portal are in the account chunk, which the packing screen does not load.
+Additionally, `apps/web/src/packing/privacy.test.ts` statically verifies that `apps/web/index.html` contains no inline scripts or external script tags, no third-party analytics/ad scripts are present, and `apps/web/public/staticwebapp.config.json` enforces strict CSP (`script-src 'self'`, `connect-src 'self' https://login.microsoftonline.com`, `frame-ancestors 'none'`) and HSTS headers.
